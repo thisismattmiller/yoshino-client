@@ -17,11 +17,13 @@ RUN cd client && npx vite build
 FROM node:20-alpine
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+# --chown so the app can read its files as the node user even when the
+# host checkout is owner-only (e.g. a umask 077 server)
+COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-COPY server/ server/
-COPY --from=build /app/client/dist client/dist
+COPY --chown=node:node server/ server/
+COPY --chown=node:node --from=build /app/client/dist client/dist
 
 RUN mkdir -p data && chown node:node data
 
